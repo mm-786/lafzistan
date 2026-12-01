@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Private Access | Verification</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #171526, #30243d, #151521);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: white;
+}
+
+.container {
+    width: 100%;
+    max-width: 430px;
+    background: rgba(255,255,255,0.08);
+    padding: 35px 25px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    text-align: center;
+}
+
+h1 {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #c4bdce;
+    font-size: 14px;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid #62546e;
+    border-radius: 10px;
+    outline: none;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 15px;
+}
+
+input::placeholder {
+    color: #b9afc1;
+}
+
+input:focus {
+    border-color: #c084fc;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #c084fc;
+    color: #1c1326;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #d8aaff;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+#message {
+    margin-top: 18px;
+    font-size: 14px;
+    color: #ff8585;
+    line-height: 1.5;
+}
+
+#privateSection {
+    display: none;
+}
+
+.success {
+    color: #86efac;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+
+.private-text {
+    margin-top: 15px;
+    color: #d4c9df;
+    line-height: 1.6;
+}
+
+.logout {
+    margin-top: 25px;
+    background: transparent;
+    border: 1px solid #c084fc;
+    color: white;
+}
+
+.footer {
+    margin-top: 25px;
+    color: #91869d;
+    font-size: 11px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SECTION 1: VERIFICATION -->
+
+    <section id="verificationSection">
+
+        <h1>🔐 Private Access</h1>
+
+        <p class="subtitle">
+            Please verify your mobile number and Instagram username to continue.
+        </p>
+
+        <input
+            type="tel"
+            id="mobile"
+            placeholder="Enter mobile number"
+            maxlength="10"
+            inputmode="numeric"
+            autocomplete="tel"
+        >
+
+        <input
+            type="text"
+            id="instagram"
+            placeholder="Enter Instagram username"
+            autocomplete="off"
+        >
+
+        <button id="verifyButton" onclick="verifyUser()">
+            Verify & Continue
+        </button>
+
+        <p id="message" role="status"></p>
+
+        <div class="footer">
+            Private Verification System
+        </div>
+
+    </section>
+
+
+    <!-- SECTION 2: PRIVATE CONTENT -->
+
+    <section id="privateSection">
+
+        <h1>❤️ Welcome!</h1>
+
+        <p class="success">
+            ✓ Verification Successful!
+        </p>
+
+        <h2>✨ Your Private Space</h2>
+
+        <p class="private-text">
+            You have successfully unlocked this private section.
+            Welcome!
+        </p>
+
+        <!-- ADD YOUR PRIVATE CONTENT HERE -->
+
+        <button class="logout" onclick="logoutUser()">
+            🔒 Lock Again
+        </button>
+
+    </section>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// RESTDB CONFIGURATION
+// ==========================================
+
+const DB_URL =
+"https://lgdata-ae3c.restdb.io/rest/verification";
+
+// Use a restricted, insert-only CORS API key.
+// Do not use a full-access API key in public HTML.
+const API_KEY = "YOUR_RESTRICTED_CORS_API_KEY";
+
+
+// ==========================================
+// VERIFICATION CREDENTIALS
+// ==========================================
+
+const correctNumber = "6351315292";
+
+const correctUsernames = [
+    "munira._011",
+    "sketches.by.munira"
+];
+
+
+// ==========================================
+// SAVE ATTEMPT TO RESTDB
+// ==========================================
+
+async function saveAttempt(number, username, status, reason) {
+
+    const record = {
+
+        mobile: number,
+
+        instagram: username,
+
+        status: status,
+
+        reason: reason,
+
+        timestamp: new Date().toISOString()
+
+    };
+
+    try {
+
+        const response = await fetch(DB_URL, {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json",
+
+                "x-apikey": API_KEY,
+
+                "cache-control": "no-cache"
+
+            },
+
+            body: JSON.stringify(record)
+
+        });
+
+        if (!response.ok) {
+
+            const errorText = await response.text();
+
+            throw new Error(errorText);
+
+        }
+
+        console.log("Verification attempt saved!");
+
+        return true;
+
+    }
+
+    catch (error) {
+
+        console.error("RestDB Error:", error);
+
+        return false;
+
+    }
+
+}
+
+
+// ==========================================
+// VERIFY USER
+// ==========================================
+
+async function verifyUser() {
+
+    const number =
+        document.getElementById("mobile").value.trim();
+
+    const username =
+        document.getElementById("instagram")
+        .value.trim()
+        .replace(/^@/, "")
+        .toLowerCase();
+
+    const message =
+        document.getElementById("message");
+
+    const button =
+        document.getElementById("verifyButton");
+
+
+    // Check empty fields
+
+    if (!number || !username) {
+
+        message.textContent =
+            "Please enter both details.";
+
+        return;
+
+    }
+
+
+    // Validate mobile number format
+
+    if (!/^\d{10}$/.test(number)) {
+
+        message.textContent =
+            "Please enter a valid 10-digit mobile number.";
+
+        return;
+
+    }
+
+
+    // Match credentials
+
+    const numberMatches =
+        number === correctNumber;
+
+    const usernameMatches =
+        correctUsernames.includes(username);
+
+    const isVerified =
+        numberMatches && usernameMatches;
+
+
+    // Determine result
+
+    let status;
+    let reason;
+
+    if (isVerified) {
+
+        status = "Success";
+
+        reason = "Both details matched";
+
+    }
+
+    else if (!numberMatches && !usernameMatches) {
+
+        status = "Failed";
+
+        reason = "Mobile number and Instagram username did not match";
+
+    }
+
+    else if (!numberMatches) {
+
+        status = "Failed";
+
+        reason = "Mobile number did not match";
+
+    }
+
+    else {
+
+        status = "Failed";
+
+        reason = "Instagram username did not match";
+
+    }
+
+
+    // Disable button during database request
+
+    button.disabled = true;
+
+    button.textContent = "Verifying...";
+
+    message.textContent = "";
+
+
+    // Save attempt to RestDB
+
+    const saved = await saveAttempt(
+        number,
+        username,
+        status,
+        reason
+    );
+
+
+    // Show result
+
+    if (isVerified) {
+
+        document.getElementById("verificationSection")
+        .style.display = "none";
+
+        document.getElementById("privateSection")
+        .style.display = "block";
+
+        if (!saved) {
+
+            console.warn(
+                "Verification succeeded, but database logging failed."
+            );
+
+        }
+
+    }
+
+    else {
+
+        message.textContent = saved
+            ? "❌ Incorrect details. Please try again."
+            : "❌ Incorrect details. Database logging failed.";
+
+    }
+
+
+    button.disabled = false;
+
+    button.textContent = "Verify & Continue";
+
+}
+
+
+// ==========================================
+// LOGOUT / LOCK AGAIN
+// ==========================================
+
+function logoutUser() {
+
+    document.getElementById("privateSection")
+    .style.display = "none";
+
+    document.getElementById("verificationSection")
+    .style.display = "block";
+
+    document.getElementById("mobile").value = "";
+
+    document.getElementById("instagram").value = "";
+
+    document.getElementById("message").textContent = "";
+
+}
+
+</script>
+
+</body>
+</html>
