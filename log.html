@@ -6,10 +6,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Private Access | Verification</title>
+<title>Private Access</title>
 
 <style>
-
 * {
     margin: 0;
     padding: 0;
@@ -129,8 +128,8 @@ button:disabled {
     color: #91869d;
     font-size: 11px;
 }
-
 </style>
+
 </head>
 
 <body>
@@ -153,14 +152,12 @@ button:disabled {
             placeholder="Enter mobile number"
             maxlength="10"
             inputmode="numeric"
-            autocomplete="tel"
         >
 
         <input
             type="text"
             id="instagram"
             placeholder="Enter Instagram username"
-            autocomplete="off"
         >
 
         <button id="verifyButton" onclick="verifyUser()">
@@ -206,21 +203,19 @@ button:disabled {
 
 <script>
 
-// ==========================================
+// ========================================
 // RESTDB CONFIGURATION
-// ==========================================
+// ========================================
 
 const DB_URL =
 "https://lgdata-ae3c.restdb.io/rest/verification";
 
-// Use a restricted, insert-only CORS API key.
-// Do not use a full-access API key in public HTML.
 const API_KEY = "YOUR_RESTRICTED_CORS_API_KEY";
 
 
-// ==========================================
-// VERIFICATION CREDENTIALS
-// ==========================================
+// ========================================
+// ALLOWED CREDENTIALS
+// ========================================
 
 const correctNumber = "6351315292";
 
@@ -230,9 +225,9 @@ const correctUsernames = [
 ];
 
 
-// ==========================================
-// SAVE ATTEMPT TO RESTDB
-// ==========================================
+// ========================================
+// SAVE DATA TO RESTDB
+// ========================================
 
 async function saveAttempt(number, username, status, reason) {
 
@@ -272,13 +267,15 @@ async function saveAttempt(number, username, status, reason) {
 
         if (!response.ok) {
 
-            const errorText = await response.text();
+            const error = await response.text();
 
-            throw new Error(errorText);
+            throw new Error(error);
 
         }
 
-        console.log("Verification attempt saved!");
+        const result = await response.json();
+
+        console.log("Saved to RestDB:", result);
 
         return true;
 
@@ -295,9 +292,9 @@ async function saveAttempt(number, username, status, reason) {
 }
 
 
-// ==========================================
-// VERIFY USER
-// ==========================================
+// ========================================
+// VERIFICATION FUNCTION
+// ========================================
 
 async function verifyUser() {
 
@@ -317,7 +314,7 @@ async function verifyUser() {
         document.getElementById("verifyButton");
 
 
-    // Check empty fields
+    // EMPTY FIELD VALIDATION
 
     if (!number || !username) {
 
@@ -329,7 +326,7 @@ async function verifyUser() {
     }
 
 
-    // Validate mobile number format
+    // MOBILE NUMBER VALIDATION
 
     if (!/^\d{10}$/.test(number)) {
 
@@ -341,7 +338,7 @@ async function verifyUser() {
     }
 
 
-    // Match credentials
+    // CHECK DETAILS
 
     const numberMatches =
         number === correctNumber;
@@ -353,7 +350,7 @@ async function verifyUser() {
         numberMatches && usernameMatches;
 
 
-    // Determine result
+    // RESULT AND REASON
 
     let status;
     let reason;
@@ -361,7 +358,6 @@ async function verifyUser() {
     if (isVerified) {
 
         status = "Success";
-
         reason = "Both details matched";
 
     }
@@ -369,7 +365,6 @@ async function verifyUser() {
     else if (!numberMatches && !usernameMatches) {
 
         status = "Failed";
-
         reason = "Mobile number and Instagram username did not match";
 
     }
@@ -377,7 +372,6 @@ async function verifyUser() {
     else if (!numberMatches) {
 
         status = "Failed";
-
         reason = "Mobile number did not match";
 
     }
@@ -385,22 +379,20 @@ async function verifyUser() {
     else {
 
         status = "Failed";
-
         reason = "Instagram username did not match";
 
     }
 
 
-    // Disable button during database request
+    // BUTTON LOADING
 
     button.disabled = true;
-
     button.textContent = "Verifying...";
 
     message.textContent = "";
 
 
-    // Save attempt to RestDB
+    // SAVE ATTEMPT
 
     const saved = await saveAttempt(
         number,
@@ -410,7 +402,7 @@ async function verifyUser() {
     );
 
 
-    // Show result
+    // SHOW RESULT
 
     if (isVerified) {
 
@@ -421,11 +413,7 @@ async function verifyUser() {
         .style.display = "block";
 
         if (!saved) {
-
-            console.warn(
-                "Verification succeeded, but database logging failed."
-            );
-
+            console.warn("Verification succeeded, but logging failed.");
         }
 
     }
@@ -439,16 +427,17 @@ async function verifyUser() {
     }
 
 
-    button.disabled = false;
+    // RESET BUTTON
 
+    button.disabled = false;
     button.textContent = "Verify & Continue";
 
 }
 
 
-// ==========================================
-// LOGOUT / LOCK AGAIN
-// ==========================================
+// ========================================
+// LOCK AGAIN
+// ========================================
 
 function logoutUser() {
 
